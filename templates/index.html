@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Scholarship Recommendation Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+
+<style>
+   .portal-heading {
+    font-family: 'Poppins', sans-serif;
+    letter-spacing: 0.5px;
+  }
+  .portal-text {
+    font-family: 'Inter', sans-serif;
+    line-height: 1.7;
+  }
+ 
+  
+  .scroll-container {
+    width: 100%;
+    overflow: hidden;
+    white-space: nowrap;
+    border-top: 1px solid #334155;
+    border-bottom: 1px solid #334155;
+    background: #020617;
+
+  }
+
+  .scroll-text {
+    display: inline-block;
+    padding-left: 100%;
+    animation: scroll-left 20s linear infinite;
+    font-weight: 600;
+    font-size: 0.95rem;
+    font-family: 'Poppins', sans-serif;
+    background: linear-gradient(90deg, #facc15, #ef4444);
+    -webkit-background-clip: text ;
+    -webkit-text-fill-color: transparent;
+    color:#2dd4bf;
+   -webkit-text-fill-color: unset;
+
+  }
+
+  @keyframes scroll-left {
+    0% {
+      transform: translateX(0);
+    }
+    100% {
+      transform: translateX(-100%);
+    }
+  }
+</style>
+
+
+
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+
+<body class="min-h-screen bg-slate-900 text-gray-100">
+
+<h1 class="text-3xl text-center text-cyan-400 font-bold mt-6">
+  🎓 Scholarship Recommendation Portal
+</h1>
+
+<div class="scroll-container mt-6 mb-10">
+  <div class="scroll-text">
+    🔔 Important: Apply only through official scholarship websites. 
+    NSP, AICTE, UGC & Private scholarships are available. 
+    Eligibility depends on education, year of study & marks.
+  </div>
+</div>
+<div class="max-w-4xl mx-auto mt-4 text-center">
+  
+
+  <p class="portal-text text-grey-300  italic text-sm">
+   ' The Scholarship Recommendation Portal is designed to help students easily
+    discover genuine government and private scholarship opportunities.
+    The platform provides a centralized view of scholarships based on education level,
+    stream, degree, year of study, and academic performance.
+  </p>
+
+  <p class="portal-text italic  text-grey-300 text-sm mt-2">
+    Students are redirected only to official scholarship websites, ensuring
+    authenticity and transparency in the application process. The portal simplifies
+    decision-making by presenting relevant scholarships in a clear and structured format.'
+  </p>
+</div>
+
+
+
+
+<!-- AUTH -->
+<div id="authSection" class="max-w-md mx-auto mt-20 bg-slate-800 p-6 rounded-xl">
+  <p class="text-sm mb-2">Register to get personalized scholarships</p>
+
+  <input id="regUser" class="w-full p-2 mb-2 bg-slate-900 rounded"
+         placeholder="Username (e.g. Student@12)">
+  <input id="regPass" type="password" class="w-full p-2 mb-2 bg-slate-900 rounded"
+         placeholder="Password (e.g. Pass@123)">
+  <button onclick="register()" class="w-full bg-green-600 p-2 rounded mb-4">
+    Register
+  </button>
+
+  <p class="text-sm mb-2">Already registered?</p>
+
+  <input id="loginUser" class="w-full p-2 mb-2 bg-slate-900 rounded"
+         placeholder="Username">
+  <input id="loginPass" type="password" class="w-full p-2 mb-2 bg-slate-900 rounded"
+         placeholder="Password">
+  <button onclick="login()" class="w-full bg-blue-600 p-2 rounded">
+    Login
+  </button>
+</div>
+
+<!-- FILTER -->
+<div id="filterSection" class="hidden max-w-6xl mx-auto mt-6 bg-slate-800 p-6 rounded-xl">
+  <div class="grid grid-cols-1 md:grid-cols-6 gap-3">
+    <select id="education" class="p-2 bg-slate-900 rounded">
+      <option>School</option>
+      <option>Intermediate</option>
+      <option>UG</option>
+      <option>PG</option>
+    </select>
+
+    <select id="stream" class="p-2 bg-slate-900 rounded">
+      <option>Any</option>
+      <option>Engineering</option>
+      <option>Science</option>
+      <option>MPC/BiPC</option>
+    </select>
+
+    <select id="degree" class="p-2 bg-slate-900 rounded">
+      <option>Any</option>
+      <option>B.Tech</option>
+      <option>MBA</option>
+    </select>
+
+    <input id="year" class="p-2 bg-slate-900 rounded" placeholder="Year / Class">
+    <input id="score" class="p-2 bg-slate-900 rounded" placeholder="CGPA / %">
+
+    <button onclick="applyFilter()" class="bg-purple-600 rounded">
+      Apply
+    </button>
+  </div>
+</div>
+
+<!-- RESULTS -->
+<div id="result" class="hidden max-w-6xl mx-auto mt-6 grid md:grid-cols-2 gap-6"></div>
+
+<div id="actionButtons" class="hidden text-center mt-6">
+  <button onclick="window.print()" class="bg-red-600 px-6 py-2 rounded">
+    📄 Download PDF
+  </button>
+</div>
+
+<script>
+fetch("/api/all-scholarships")
+.then(r=>r.json()).then(d=>render(d.scholarships));
+
+function register(){
+  fetch("/api/register",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({username:regUser.value,password:regPass.value})})
+  .then(r=>r.json()).then(d=>alert(d.success?"Registered":"Invalid credentials"));
+}
+
+function login(){
+  fetch("/api/login",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({username:loginUser.value,password:loginPass.value})})
+  .then(r=>r.json()).then(d=>{
+    if(d.success){
+      authSection.classList.add("hidden");
+      filterSection.classList.remove("hidden");
+      result.innerHTML="";
+      actionButtons.classList.add("hidden");
+    } else alert("Invalid login");
+  });
+}
+
+function applyFilter(){
+  if(!year.value || !score.value){
+    alert("Enter year and score");
+    return;
+  }
+
+  fetch("/api/filter",{method:"POST",headers:{"Content-Type":"application/json"},
+  body:JSON.stringify({
+    education:education.value,
+    stream:stream.value,
+    degree:degree.value,
+    year:year.value,
+    score:score.value
+  })})
+  .then(r=>r.json()).then(d=>{
+    render(d.scholarships);
+    result.classList.remove("hidden");
+    actionButtons.classList.remove("hidden");
+  });
+}
+
+function render(list){
+  result.innerHTML="";
+  list.forEach(s=>{
+    result.innerHTML += `
+      <div class="bg-slate-800 p-4 rounded border-l-4 border-cyan-400">
+        <h3 class="text-lg font-bold text-cyan-300">${s.name}</h3>
+        <p class="text-sm">${s.provider}</p>
+        <p class="text-sm mt-2">${s.description}</p>
+        <a href="${s.website}" target="_blank"
+           class="text-cyan-400 underline mt-2 block">
+          Official Website
+        </a>
+      </div>`;
+  });
+}
+</script>
+<!-- FOOTER -->
+<footer class="mt-16 border-t border-slate-700 py-6 text-center text-xs text-gray-400">
+  
+  <p class="mb-2">
+    © 2025 Scholarship Recommendation Portal. All rights reserved.
+  </p>
+
+  <p class="mb-2">
+    This portal provides scholarship information for guidance purposes only.
+    Students are advised to apply through official scholarship websites.
+  </p>
+
+  <p class="mb-2">
+    Recommendations are generated based on academic details such as education level,
+    stream, year of study, and marks.
+  </p>
+
+  <p class="text-gray-500">
+    Designed for educational and academic use.
+  </p>
+
+</footer>
+
+
+</body>
+</html>
